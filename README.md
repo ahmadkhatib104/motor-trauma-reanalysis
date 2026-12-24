@@ -63,6 +63,37 @@ Contrasts ending in `_pp` are training minus control in percentage points.
 The original analysis remains available unchanged at commit
 `92219f8910bd898b64fcc5b564000ea30719d194`.
 
+## Exploratory hospital-level checks (S20)
+
+After running the original analysis, use the two aggregate tables
+`S4_hospital_periods.csv` and `S5_missing_by_period.csv` in `tables/`.
+No Stata file or individual records are needed for this step.
+
+```sh
+python src/hospital_checks.py tables outputs/S20_hospital_effects.csv
+python tests/test_hospital_checks.py -v
+```
+
+The first argument can instead be the extracted supplement directory.
+Set `MOTOR_TABLES` to the same directory when running the tests. The script
+requires SciPy and creates a **new** output file. It checks all 72 cells,
+their denominators and each hospital's fixed assignment.
+
+- The first two rows use known vital status. The risk ratio divides the
+  arithmetic means of the hospital risks, not the pooled patient risks.
+  Its approximate interval uses the delta method on the log ratio and a
+  Welch-Satterthwaite t reference. This is a supplementary effect scale.
+- The equal-period row gives each period equal weight within a hospital.
+  Both risk differences use the same 20 assignments of whole hospitals
+  for permutation tails, including ties. Periods are not randomised again.
+- The final row adds everyone lost to follow-up to the denominators with
+  no extra deaths. This is a scenario, not an estimate of missing mortality.
+
+Arm means are percentages. Differences, their standard errors and limits
+are in percentage points. The ratio and its limits are unitless; only its
+standard error is on the log scale. Blank fields mean not calculated.
+These checks do not change the original specification or S1-S19.
+
 ## Citation
 
 Ahmad Khatib, Fawzi Mualla, Mohammad Yaaseen, Saleh Awad, Zayan Syed, Moustafa Hazin.
