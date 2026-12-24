@@ -25,6 +25,44 @@ The analysis uses recorded end-of-follow-up vital status in the released cohort,
 
 The original investigators' dataset and code are credited through the Mendeley Data record.
 
+## Exploratory extension (S14-S19)
+
+These additional analyses were developed after the original specification.
+They do not change the specification, original analyses or S1-S13. Start
+with the dependency installation and source acquisition above. From the
+repository root, using the same environment, run:
+
+```sh
+python src/extend_motor.py "data/raw/motor/Appendix 13 MOTOR TRIAL DATASET.dta" outputs/extension
+python tests/test_extension.py -v
+```
+
+Use a **new output directory** for each run. The script verifies the public
+version 1 Stata file by SHA-256, and writes only six aggregate CSVs. The tests
+rerun the script in a temporary directory. If the input file is elsewhere,
+pass its path to the script and set the optional `MOTOR_DTA` environment
+variable for the tests.
+
+- S14-S15: completions of missing vital status across hospitals. S14 reports
+  how many extra training-arm deaths could reach each target under some
+  distribution, and how many would suffice under every distribution. Blank
+  thresholds are infeasible. The -5 and -2 percentage point targets illustrate
+  attenuation and are not validated clinical cutoffs. Zero denotes no difference.
+  S15 reports the range over site distributions for each pair of arm totals.
+  Tests independently enumerate feasible hospital counts.
+- S16: equal-hospital and pooled-patient risk differences across balanced
+  assignments of the six intact hospitals. Tail indicators include ties.
+- S17-S18: coding sensitivity and ascertainment by injury flag. Enrolment and
+  known-status denominators are distinct. A missing flag is not a diagnosis.
+- S19: arithmetic checks against reported statistics in the
+  [trial report](https://doi.org/10.2196/82591). These do not identify an
+  original model or establish how a published analysis was run. Outcome codes
+  are categorical; their numerical mean is not a mortality measure.
+
+Contrasts ending in `_pp` are training minus control in percentage points.
+The original analysis remains available unchanged at commit
+`92219f8910bd898b64fcc5b564000ea30719d194`.
+
 ## Citation
 
 Ahmad Khatib, Fawzi Mualla, Mohammad Yaaseen, Saleh Awad, Zayan Syed, Moustafa Hazin.
